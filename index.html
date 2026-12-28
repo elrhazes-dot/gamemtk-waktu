@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bengkel Waktu Ceria — Matematika Kelas 3 SD (TP 2.1)</title>
+<style>
+  :root {
+    --bg-cream: #fff9ee;
+    --bg-grid: #f3e5cb;
+    --wood: #c58b52;
+    --wood-dark: #8c5a2b;
+    --wood-light: #e2b179;
+    --ink: #243046;
+    --ink-soft: #56637b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --coral: #ef4444;
+    --coral-dark: #b91c1c;
+    --teal: #0d9488;
+    --teal-light: #ccfbf1;
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --card: #ffffff;
+    --shadow: 0 8px 24px rgba(36, 48, 70, 0.12);
+    --radius: 20px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-cream);
+    background-image:
+      linear-gradient(to right, rgba(197, 139, 82, 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(197, 139, 82, 0.12) 1px, transparent 1px);
+    background-size: 28px 28px;
+    overflow-x: hidden;
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  .app-shell {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 14px 20px;
+    z-index: 2;
+  }
+
+  /* Shake animation on wrong answer */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .shake { animation: shake 0.4s ease; }
+
+  @keyframes popIn {
+    0% { transform: scale(0.86); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .pop-in { animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .float-slow { animation: floatSlow 3.2s ease-in-out infinite; }
+
+  @keyframes spinGear {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .gear-spin { animation: spinGear 22s linear infinite; transform-origin: center; }
+  .gear-spin-rev { animation: spinGear 16s linear infinite reverse; transform-origin: center; }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    border-radius: 14px;
+    padding: 11px 18px;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    color: #fff;
+    background: var(--primary);
+    box-shadow: 0 4px 0 var(--primary-dark);
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--primary-dark); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-amber { background: var(--accent); box-shadow: 0 4px 0 var(--accent-dark); color: #241900; }
+  .btn-amber:active:not(:disabled) { box-shadow: 0 1px 0 var(--accent-dark); }
+  .btn-green { background: var(--green); box-shadow: 0 4px 0 var(--green-dark); }
+  .btn-green:active:not(:disabled) { box-shadow: 0 1px 0 var(--green-dark); }
+  .btn-coral { background: var(--coral); box-shadow: 0 4px 0 var(--coral-dark); }
+  .btn-coral:active:not(:disabled) { box-shadow: 0 1px 0 var(--coral-dark); }
+  .btn-soft {
+    background: #ffffff;
+    color: var(--ink);
+    border: 2px solid #e2d5be;
+    box-shadow: 0 3px 0 #e2d5be;
+  }
+  .btn-soft:active:not(:disabled) { box-shadow: 0 1px 0 #e2d5be; }
+  .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 11px; }
+  .btn-lg { padding: 14px 26px; font-size: 17px; border-radius: 16px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1.5px solid #fcd34d;
+  }
+  .badge-blue { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+  .badge-teal { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+
+  /* Credit Tag */
+  .credit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #e5d2b3;
+    color: #6b4226;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  /* Views */
+  .view { display: none; width: 100%; }
+  .view.active { display: flex; flex-direction: column; gap: 14px; }
+
+  /* ================= MENU VIEW ================= */
+  .menu-hero {
+    background: linear-gradient(135deg, #fffdf8 0%, #fef3d6 100%);
+    border: 3px solid var(--wood-light);
+    border-radius: 26px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-gears {
+    position: absolute;
+    right: -18px;
+    top: -18px;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+  @media (max-width: 780px) {
+    .hero-grid { grid-template-columns: 1fr; text-align: center; }
+    .hero-badges { justify-content: center; }
+    .hero-clock-preview { display: none; }
+  }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .hero-title {
+    margin: 0;
+    font-size: clamp(28px, 4.4vw, 42px);
+    line-height: 1.1;
+    color: #1e293b;
+    letter-spacing: -0.5px;
+  }
+  .hero-title span { color: var(--primary); }
+  .hero-desc {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .menu-panels {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 14px;
+  }
+  @media (max-width: 780px) {
+    .menu-panels { grid-template-columns: 1fr; }
+  }
+
+  .panel-card {
+    background: var(--card);
+    border: 2.5px solid #eadbc2;
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .panel-card h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid #dfd0b6;
+    background: #fffdf8;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--primary); }
+
+  .pacing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .pacing-btn {
+    padding: 10px 8px;
+    border-radius: 14px;
+    border: 2px solid #dfd0b6;
+    background: #fffdf8;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    font-weight: 800;
+    color: var(--ink);
+    transition: all 0.14s ease;
+  }
+  .pacing-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .pacing-btn.active {
+    background: #eff6ff;
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    box-shadow: 0 3px 0 #bfdbfe;
+  }
+
+  /* Level Select Cards */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .level-grid { grid-template-columns: repeat(2, 1fr); }
+    .level-grid .level-card:last-child { grid-column: span 2; }
+  }
+  .level-card {
+    border: 2.5px solid #dfd0b6;
+    border-radius: 16px;
+    padding: 10px 8px;
+    background: #fffdf8;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .level-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--accent); }
+  .level-card.selected {
+    background: #fef9c3;
+    border-color: var(--accent-dark);
+    box-shadow: 0 4px 0 #eab308;
+  }
+  .level-card.locked {
+    opacity: 0.58;
+    cursor: not-allowed;
+    background: #f1ede4;
+  }
+  .level-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .level-card.locked .level-num { background: #94a3b8; }
+  .level-name { font-size: 12px; font-weight: 800; line-height: 1.2; }
+  .level-stars { font-size: 11px; letter-spacing: 1px; color: #f59e0b; min-height: 15px; }
+
+  .unlock-strip {
+    margin-top: 10px;
+    background: #f8f1e4;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #6b4226;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .menu-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  /* ================= GAME HUD ================= */
+  .hud-bar {
+    background: var(--card);
+    border: 2.5px solid #eadbc2;
+    border-radius: 18px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(36, 48, 70, 0.08);
+  }
+  .hud-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 12px;
+    background: #fff9ee;
+    border: 2px solid #eadbc2;
+    font-size: 13.5px;
+    font-weight: 900;
+  }
+  .hud-pill.score { background: #fef9c3; border-color: #facc15; color: #854d0e; }
+  .hud-pill.combo { background: #ffedd5; border-color: #fb923c; color: #9a3412; }
+  .hud-pill.lives { background: #fee2e2; border-color: #fca5a5; color: #991b1b; letter-spacing: 1px; }
+  .hud-pill.timer { background: #dbeafe; border-color: #93c5fd; color: #1e40af; min-width: 72px; justify-content: center; }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #eadbc2;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #14b8a6, #f59e0b);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  /* Arena / Workbench */
+  .workbench-wrap {
+    background: linear-gradient(180deg, #fdf6e9 0%, #f5e6cc 100%);
+    border: 4px solid var(--wood);
+    border-radius: 26px;
+    padding: 16px;
+    box-shadow: 0 10px 0 var(--wood-dark), 0 16px 32px rgba(36, 48, 70, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+
+  .order-ticket {
+    background: #ffffff;
+    border: 2.5px dashed #d6b98c;
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+  @media (max-width: 560px) {
+    .order-ticket { flex-direction: column; text-align: center; gap: 10px; }
+  }
+  .customer-avatar {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #dbeafe, #fef3c7);
+    border: 2.5px solid #eadbc2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+  }
+  .order-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  @media (max-width: 560px) {
+    .order-meta { justify-content: center; }
+  }
+  .order-text {
+    margin: 0;
+    font-size: clamp(16px, 2.3vw, 20px);
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .order-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  /* Interactive Desk Area */
+  .desk-stage {
+    background: rgba(255, 255, 255, 0.72);
+    border: 2.5px solid #e2cfa9;
+    border-radius: 20px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: center;
+    justify-items: center;
+  }
+  .desk-split {
+    display: grid;
+    grid-template-columns: minmax(220px, 290px) 1fr;
+    gap: 18px;
+    width: 100%;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .desk-split { grid-template-columns: 1fr; justify-items: center; }
+  }
+
+  /* Analog Clock Container */
+  .clock-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .clock-svg {
+    width: min(270px, 72vw);
+    height: min(270px, 72vw);
+    touch-action: none;
+    filter: drop-shadow(0 8px 16px rgba(36, 48, 70, 0.16));
+  }
+  .hand-handle { cursor: grab; }
+  .hand-handle:active { cursor: grabbing; }
+
+  .digital-readout {
+    background: #1e293b;
+    color: #38bdf8;
+    font-family: 'Courier New', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    padding: 8px 20px;
+    border-radius: 14px;
+    border: 3px solid #475569;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+    min-width: 150px;
+    text-align: center;
+  }
+  .digital-readout.amber { color: #facc15; }
+  .digital-readout.hidden-read { color: #94a3b8; letter-spacing: 5px; }
+
+  /* Controls Deck */
+  .controls-deck {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ctrl-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .ctrl-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .ctrl-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 480px) {
+    .ctrl-row-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  .ctrl-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: -4px;
+  }
+
+  /* Token Workbench (Mode B) */
+  .tray-mat {
+    width: 100%;
+    min-height: 92px;
+    background: #fffdf8;
+    border: 3px dashed #c58b52;
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tray-empty {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #9c7c54;
+    text-align: center;
+  }
+  .token-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 900;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.08s ease;
+  }
+  .token-chip:active { transform: scale(0.94); }
+  .tok-jam { background: #ef4444; box-shadow: 0 3px 0 #b91c1c; }
+  .tok-mnt { background: #2563eb; box-shadow: 0 3px 0 #1d4ed8; }
+  .tok-dtk { background: #0d9488; box-shadow: 0 3px 0 #0f766e; }
+  .tok-half { background: #d97706; box-shadow: 0 3px 0 #b45309; }
+
+  .token-pool {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+  }
+
+  .timeline-bar {
+    width: 100%;
+    background: #eef2f6;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .total-meter {
+    background: #1e293b;
+    color: #4ade80;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  /* Feedback Banner */
+  .feedback-box {
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.45;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .feedback-box.show { display: flex; }
+  .feedback-box.ok {
+    background: #dcfce7;
+    border: 2.5px solid #4ade80;
+    color: #14532d;
+  }
+  .feedback-box.err {
+    background: #fee2e2;
+    border: 2.5px solid #f87171;
+    color: #7f1d1d;
+  }
+
+  .arena-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fffdf8;
+    border: 3.5px solid var(--wood-light);
+    border-radius: 26px;
+    padding: 24px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-card h2 { margin: 0; font-size: 24px; }
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-tile {
+    background: #fff;
+    border: 2px solid #eadbc2;
+    border-radius: 14px;
+    padding: 10px 6px;
+  }
+  .stat-tile .val { font-size: 22px; font-weight: 900; color: var(--primary); }
+  .stat-tile .lbl { font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+
+  .sync-note {
+    font-size: 12.5px;
+    font-weight: 700;
+    background: #f8f1e4;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: #6b4226;
+  }
+
+  .btn-row-center {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .hint-chip {
+    background: #fef9c3;
+    border: 2px solid #fde047;
+    color: #854d0e;
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  /* Unlock toast */
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-120%);
+    background: #1e293b;
+    color: #fde047;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 900;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    z-index: 80;
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<canvas id="fxCanvas"></canvas>
+<div id="toast" class="toast">🔓 Alat Baru Terbuka!</div>
+
+<div class="app-shell">
+
+  <!-- ==================== MENU UTAMA ==================== -->
+  <section id="viewMenu" class="view active">
+    <div class="menu-hero">
+      <svg class="hero-gears" width="210" height="210" viewBox="0 0 200 200" aria-hidden="true">
+        <g class="gear-spin" transform="translate(115,85)">
+          <circle r="48" fill="#8c5a2b"/>
+          <rect x="-10" y="-66" width="20" height="132" rx="6" fill="#8c5a2b"/>
+          <rect x="-66" y="-10" width="132" height="20" rx="6" fill="#8c5a2b"/>
+          <rect x="-10" y="-66" width="20" height="132" rx="6" fill="#8c5a2b" transform="rotate(45)"/>
+          <rect x="-66" y="-10" width="132" height="20" rx="6" fill="#8c5a2b" transform="rotate(45)"/>
+          <circle r="20" fill="#fef3d6"/>
+        </g>
+        <g class="gear-spin-rev" transform="translate(46,138)">
+          <circle r="30" fill="#d97706"/>
+          <rect x="-7" y="-42" width="14" height="84" rx="5" fill="#d97706"/>
+          <rect x="-42" y="-7" width="84" height="14" rx="5" fill="#d97706"/>
+          <circle r="12" fill="#fef3d6"/>
+        </g>
+      </svg>
+
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badges">
+            <span class="badge">🏫 SDN 1 Wangunsari · Kelas III B</span>
+            <span class="badge badge-blue">🧮 Matematika · TP 2.1</span>
+            <span class="badge badge-teal">🛠️ Simulasi Meja Kerja</span>
+          </div>
+          <h1 class="hero-title">Bengkel Waktu <span>Ceria</span></h1>
+          <p class="hero-desc">
+            Ayo jadi <strong>Penjaga Waktu</strong>! Putar jarum jam analog, rakit keping satuan jam–menit–detik,
+            dan atur jadwal kegiatan sehari-hari di Lembang tanpa kuis A/B/C yang membosankan.
+          </p>
+          <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;" class="hero-badges">
+            <button id="btnStartGame" class="btn btn-green btn-lg" type="button">▶ Mulai Bekerja</button>
+            <button id="btnToggleAudioMenu" class="btn btn-soft" type="button">🔊 Suara: Hidup</button>
+          </div>
+        </div>
+
+        <div class="hero-clock-preview" style="display:flex; justify-content:center;">
+          <svg class="float-slow" width="190" height="190" viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="98" fill="#8c5a2b"/>
+            <circle cx="110" cy="110" r="88" fill="#f59e0b"/>
+            <circle cx="110" cy="110" r="78" fill="#fffdf8"/>
+            <g id="previewTicks"></g>
+            <line x1="110" y1="110" x2="110" y2="62" stroke="#ef4444" stroke-width="10" stroke-linecap="round" transform="rotate(240 110 110)"/>
+            <line x1="110" y1="110" x2="110" y2="44" stroke="#2563eb" stroke-width="7" stroke-linecap="round" transform="rotate(180 110 110)"/>
+            <circle cx="110" cy="110" r="9" fill="#243046"/>
+            <circle cx="110" cy="110" r="4" fill="#facc15"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-panels">
+      <div class="panel-card">
+        <h3>👤 Nama Siswa &amp; Kecepatan Baca</h3>
+        <label class="field-label" for="studentSelect">Pilih Nama Siswa (Kelas III B):</label>
+        <select id="studentSelect"></select>
+        <div id="customNameWrap" style="display:none; margin-top:8px;">
+          <input id="customNameInput" type="text" maxlength="32" placeholder="Ketik nama kamu di sini...">
+        </div>
+
+        <div style="margin-top:14px;">
+          <label class="field-label">Kecepatan Permainan (Ramah Membaca):</label>
+          <div class="pacing-grid">
+            <button type="button" class="pacing-btn active" data-pace="pelan">
+              🐢 Baca Pelan
+              <small>Santai · 90 dtk</small>
+            </button>
+            <button type="button" class="pacing-btn" data-pace="normal">
+              🚶 Normal
+              <small>Sedang · 60 dtk</small>
+            </button>
+            <button type="button" class="pacing-btn" data-pace="cepat">
+              ⚡ Cepat
+              <small>Tangkas · 35 dtk</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>🗺️ Pilih Level Bengkel (5 Level Progresif)</h3>
+        <div id="levelGrid" class="level-grid"></div>
+        <div id="unlockInfo" class="unlock-strip">
+          <span>🔓 Progres tersimpan otomatis di perangkat ini.</span>
+          <span id="bestScoreBadge">Skor Terbaik: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-footer">
+      <div class="credit-pill">✨ Game ini dikembangkan oleh Pak Iman Ridwan.</div>
+      <button id="btnResetProgress" class="btn btn-soft btn-sm" type="button">↺ Reset Progres Lokal</button>
+    </div>
+  </section>
+
+  <!-- ==================== ARENA PERMAINAN ==================== -->
+  <section id="viewGame" class="view">
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-pill" id="hudLevel">Level 1</div>
+        <div class="hud-pill score">⭐ <span id="hudScore">0</span></div>
+        <div class="hud-pill combo">🔥 x<span id="hudCombo">0</span></div>
+        <div class="hud-pill lives" id="hudLives">❤️❤️❤️❤️❤️</div>
+        <div class="hud-pill timer" id="hudTimer">⏱️ 90d</div>
+      </div>
+      <div class="hud-group">
+        <button id="btnHint" class="btn btn-amber btn-sm" type="button">💡 Petunjuk</button>
+        <button id="btnPause" class="btn btn-soft btn-sm" type="button">⏸️ Jeda</button>
+        <button id="btnAudioGame" class="btn btn-soft btn-sm" type="button">🔊</button>
+      </div>
+    </div>
+
+    <div class="progress-track" aria-label="Progres misi">
+      <div id="missionProgressFill" class="progress-fill"></div>
+    </div>
+
+    <div id="workbench" class="workbench-wrap">
+      <!-- Kartu Pesanan / Misi -->
+      <div class="order-ticket">
+        <div class="customer-avatar" id="orderAvatar">🎒</div>
+        <div style="flex:1;">
+          <div class="order-meta">
+            <span class="badge" id="orderBadge">Misi 1 / 6</span>
+            <span class="badge badge-blue" id="orderModeBadge">Mode: Setel Jam</span>
+            <span class="badge badge-teal" id="orderPlayerBadge">Siswa</span>
+          </div>
+          <p class="order-text" id="orderQuestion">Memuat pesanan...</p>
+          <p class="order-sub" id="orderSub">Putar jarum jam atau tekan tombol pengatur waktu.</p>
+        </div>
+      </div>
+
+      <!-- Area Interaktif Meja Kerja -->
+      <div id="deskStage" class="desk-stage">
+        <!-- Rendered dynamically for Mode A (Setel Jam), Mode B (Rakit Keping), or Mode C (Keypad Digital) -->
+      </div>
+
+      <div id="hintBanner" class="hint-chip" style="display:none;"></div>
+
+      <!-- Umpan Balik Edukatif -->
+      <div id="feedbackBox" class="feedback-box">
+        <span id="feedbackText"></span>
+        <button id="btnNextTask" class="btn btn-green btn-sm" type="button">Lanjut ▶</button>
+      </div>
+
+      <!-- Kaki Arena -->
+      <div class="arena-footer">
+        <div class="credit-pill">✨ Game ini dikembangkan oleh Pak Iman Ridwan.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnRestartLevel" class="btn btn-soft btn-sm" type="button">↻ Ulang Level</button>
+          <button id="btnBackMenu" class="btn btn-soft btn-sm" type="button">🏠 Menu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL JEDA ==================== -->
+  <div id="modalPause" class="modal-backdrop">
+    <div class="modal-card pop-in">
+      <div style="font-size:44px;">⏸️</div>
+      <h2>Permainan Dijeda</h2>
+      <p style="margin:0; color:var(--ink-soft); font-weight:700;" id="pauseSubtitle">Tarik napas dulu, baca soal dengan santai!</p>
+      <div class="btn-row-center">
+        <button id="btnResume" class="btn btn-green btn-lg" type="button">▶ Lanjutkan</button>
+        <button id="btnPauseRestart" class="btn btn-amber" type="button">↻ Ulang Level</button>
+        <button id="btnPauseMenu" class="btn btn-soft" type="button">🏠 Menu Utama</button>
+      </div>
+      <div class="credit-pill" style="margin:4px auto 0;">Game ini dikembangkan oleh Pak Iman Ridwan.</div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL REKAP HASIL AKHIR ==================== -->
+  <div id="modalResult" class="modal-backdrop">
+    <div class="modal-card pop-in">
+      <div id="resultEmoji" style="font-size:52px;">🏆</div>
+      <h2 id="resultTitle">Kerja Bagus, Penjaga Waktu!</h2>
+      <div id="resultStars" style="font-size:28px; letter-spacing:4px; color:#f59e0b;">⭐⭐⭐</div>
+      <p id="resultMessage" style="margin:0; font-weight:700; color:var(--ink-soft); font-size:14.5px;"></p>
+
+      <div class="summary-stats">
+        <div class="stat-tile">
+          <div class="val" id="resScore">0</div>
+          <div class="lbl">Total Skor</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val" id="resCorrect">0/6</div>
+          <div class="lbl">Misi Tepat</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val" id="resCombo">0x</div>
+          <div class="lbl">Kombo Terbaik</div>
+        </div>
+      </div>
+
+      <div id="resUnlockBox" class="hint-chip" style="display:none;"></div>
+      <div id="syncStatus" class="sync-note">Skor tersimpan otomatis di perangkat ini.</div>
+
+      <div class="btn-row-center">
+        <button id="btnNextLevel" class="btn btn-green btn-lg" type="button">Level Berikutnya ▶</button>
+        <button id="btnReplayLevel" class="btn btn-amber" type="button">↻ Main Lagi</button>
+        <button id="btnSendSheet" class="btn btn-soft btn-sm" type="button">☁️ Kirim ke Rekap Kelas</button>
+        <button id="btnResultMenu" class="btn btn-soft btn-sm" type="button">🏠 Menu</button>
+      </div>
+      <div class="credit-pill" style="margin:4px auto 0;">Game ini dikembangkan oleh Pak Iman Ridwan.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     KONFIGURASI & DATA SISWA KELAS III B (SDN 1 WANGUNSARI)
+  ===================================================================== */
+  const STORAGE_KEY = 'bengkel_waktu_3b_v1';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2p0yuUMcYMUk71aoLzGQ-EA-_3PhIeRmOGH6zBwlAKN-e1o0zYya2trg-P3BvFwniYA/exec';
+
+  const STUDENTS = [
+    'DIPO SILMI RESPATI', 'FARISHA PUTRI NAFISAH', 'KAESAR ALFARO PRATAMA',
+    'KANAYA SYAHILA OKTAVIANA', 'KANDITA SILVIA', 'MEYSA PUTRI RAMADAN',
+    'MUHAMAD RIFKI', 'MUHAMMAD FIKRI BAIHAQI', 'MUHAMMAD RIZKI SETIAWAN',
+    'MUHAMMAD SYABIAN ASTA ALHADID', 'NAWALIA HUSNA', 'QHINANTY DESTIANI',
+    'QUEENA ZHIVANA ALSYA', 'RADITYA MAULANA YUSUF', 'RAISA APRILIANI',
+    'RAISYA AL ZHAAFIER AHMAD', 'RAYINA SYAKIRA MUMTAZ', 'REPAN KURNIAWAN',
+    'SALMA AZZAHRA MAHARANI', 'SALWA AZZAHRA MAHARANI', 'SANDI MUHAMAD RAMDAN',
+    'SHEZA DIANA NURAZEEMA', 'SILMI DAMAR RESPATI', 'TIARA AZZAHRA PUTRI',
+    'VERA SEGITA SILVIANI', 'VIRENDRA AL FAEYZA'
+  ];
+
+  const PACING = {
+    pelan: { label: 'Baca Pelan', seconds: 90, lives: 5, mult: 1.0 },
+    normal: { label: 'Normal', seconds: 60, lives: 4, mult: 1.15 },
+    cepat: { label: 'Cepat', seconds: 35, lives: 3, mult: 1.35 }
+  };
+
+  const LEVELS = [
+    { id: 1, name: 'Meja Jam Pagi', unlockLabel: 'Tuas Jarum Jam & Menit', icon: '🕰️' },
+    { id: 2, name: 'Rak Satuan Waktu', unlockLabel: 'Keping Takar Jam–Menit–Detik', icon: '⚖️' },
+    { id: 3, name: 'Hitung Durasi', unlockLabel: 'Pita Linimasa Kegiatan', icon: '⏳' },
+    { id: 4, name: 'Jadwal Harian', unlockLabel: 'Kartu Jadwal Lembang', icon: '📅' },
+    { id: 5, name: 'Festival Waktu', unlockLabel: 'Lencana Master Waktu', icon: '🏆' }
+  ];
+
+  /* =====================================================================
+     30 BUTIR TANTANGAN TERSTRUKTUR (LEVEL 1 - LEVEL 5, 6 SOAL / LEVEL)
+     Tanpa kuis pilihan ganda A/B/C statis!
+     Tipe:
+       - 'setClock'  : Siswa memutar/menyetel jarum jam analog langsung
+       - 'tokens'    : Siswa merakit keping satuan waktu ke meja takar
+       - 'readClock' : Siswa membaca jam analog lalu mengatur keypad digital
+       - 'calcNum'   : Siswa memasukkan angka durasi (menit/detik/jam) di keypad
+  ===================================================================== */
+  const TASKS = [
+    // ---------- LEVEL 1: MEJA JAM PAGI (Membaca & Menyetel Jam Dasar) ----------
+    {
+      level: 1, type: 'setClock', avatar: '🌅',
+      q: 'Bima bangun pagi pukul 05.00. Setel jarum jam bengkel ke pukul 05.00!',
+      sub: 'Seret jarum biru/merah atau tekan tombol jam & menit.',
+      initH: 12, initM: 0, targetH: 5, targetM: 0,
+      hint: 'Jarum pendek (merah) di angka 5, jarum panjang (biru) di angka 12.',
+      explain: 'Pukul 05.00 artinya jarum pendek menunjuk angka 5 dan jarum panjang di angka 12 (0 menit).'
+    },
+    {
+      level: 1, type: 'setClock', avatar: '🥣',
+      q: 'Rani sarapan pagi pukul 06.30 sebelum ke SDN 1 Wangunsari. Setel jamnya!',
+      sub: 'Ingat, 30 menit berarti jarum panjang menunjuk angka 6.',
+      initH: 6, initM: 0, targetH: 6, targetM: 30,
+      hint: 'Jarum pendek di antara angka 6 dan 7, jarum panjang di angka 6.',
+      explain: 'Pukul 06.30: jarum panjang di angka 6 (6 × 5 = 30 menit) dan jarum pendek di tengah 6 dan 7.'
+    },
+    {
+      level: 1, type: 'readClock', avatar: '🏫',
+      q: 'Bel masuk kelas III B berbunyi sesuai jam dinding ini. Pukul berapakah itu?',
+      sub: 'Atur angka pada layar jam digital di sebelah kanan.',
+      showH: 7, showM: 0, targetH: 7, targetM: 0,
+      hint: 'Lihat jarum pendek (merah) ada di angka berapa dan jarum panjang di 12.',
+      explain: 'Jarum pendek di 7 dan jarum panjang di 12 menunjukkan pukul 07.00.'
+    },
+    {
+      level: 1, type: 'setClock', avatar: '🔔',
+      q: 'Waktu istirahat dimulai pukul 09.15. Putar jam ke pukul 09.15!',
+      sub: 'Setiap lompatan 1 angka jarum panjang bernilai 5 menit.',
+      initH: 9, initM: 0, targetH: 9, targetM: 15,
+      hint: '15 menit berarti jarum panjang menunjuk angka 3 (3 × 5 = 15).',
+      explain: 'Pukul 09.15 ditandai jarum pendek lewat sedikit dari 9 dan jarum panjang tepat di angka 3.'
+    },
+    {
+      level: 1, type: 'readClock', avatar: '📖',
+      q: 'Jam dinding perpustakaan menunjukkan waktu berikut. Atur jam digital yang cocok!',
+      sub: 'Gunakan tombol +/- Jam dan Menit pada papan digital.',
+      showH: 10, showM: 30, targetH: 10, targetM: 30,
+      hint: 'Jarum pendek sudah melewati angka 10, dan jarum panjang di angka 6 (30 menit).',
+      explain: 'Jarum pendek di antara 10–11 dan jarum panjang di 6 berarti pukul 10.30.'
+    },
+    {
+      level: 1, type: 'setClock', avatar: '🚌',
+      q: 'Bel pulang sekolah berbunyi pukul 11.45. Setel jarum jam dengan tepat!',
+      sub: 'Tekan tombol +15 Menit beberapa kali atau seret jarum biru.',
+      initH: 11, initM: 0, targetH: 11, targetM: 45,
+      hint: '45 menit berarti jarum panjang menunjuk angka 9 (9 × 5 = 45).',
+      explain: 'Pukul 11.45 artinya jarum panjang di angka 9 dan jarum pendek mendekati angka 12.'
+    },
+
+    // ---------- LEVEL 2: RAK SATUAN WAKTU (Konversi Jam, Menit, Detik) ----------
+    {
+      level: 2, type: 'tokens', avatar: '⏱️',
+      q: 'Rakit keping menit di meja takar agar setara dengan 1 jam!',
+      sub: 'Ketuk keping biru/oranye untuk memasukkannya ke meja takar.',
+      unit: 'menit', targetVal: 60,
+      pool: [
+        { label: '30 Menit', val: 30, cls: 'tok-half' },
+        { label: '15 Menit', val: 15, cls: 'tok-mnt' },
+        { label: '10 Menit', val: 10, cls: 'tok-mnt' },
+        { label: '5 Menit', val: 5, cls: 'tok-mnt' }
+      ],
+      hint: '1 jam sama dengan 60 menit. Kamu bisa menaruh dua keping 30 Menit!',
+      explain: '1 jam = 60 menit (misalnya 30 + 30 = 60 menit).'
+    },
+    {
+      level: 2, type: 'tokens', avatar: '🏃',
+      q: 'Pelari cilik berlari selama 1 menit. Rakit keping detik agar sama dengan 1 menit!',
+      sub: 'Masukkan keping detik ke meja takar sampai totalnya pas.',
+      unit: 'detik', targetVal: 60,
+      pool: [
+        { label: '30 Detik', val: 30, cls: 'tok-dtk' },
+        { label: '20 Detik', val: 20, cls: 'tok-dtk' },
+        { label: '10 Detik', val: 10, cls: 'tok-dtk' },
+        { label: '5 Detik', val: 5, cls: 'tok-half' }
+      ],
+      hint: '1 menit sama dengan 60 detik (bisa 30 + 30 atau 20 + 20 + 20).',
+      explain: '1 menit = 60 detik.'
+    },
+    {
+      level: 2, type: 'calcNum', avatar: '🎨',
+      q: 'Pelajaran Seni Rupa berlangsung selama 2 jam. Berapa menit lama pelajaran itu?',
+      sub: 'Ketuk tombol angka pada layar takar lalu kirim.',
+      unitLabel: 'menit', targetVal: 120, stepSmall: 10, stepBig: 30, initVal: 60,
+      hint: '1 jam = 60 menit. Maka 2 jam = 60 + 60 menit.',
+      explain: '2 jam = 2 × 60 menit = 120 menit.'
+    },
+    {
+      level: 2, type: 'tokens', avatar: '📚',
+      q: 'Dipo membaca buku selama 1 jam 30 menit. Rakit totalnya dalam keping menit!',
+      sub: 'Gabungkan keping jam (bernilai 60 menit) dan keping menit.',
+      unit: 'menit', targetVal: 90,
+      pool: [
+        { label: '1 Jam (60m)', val: 60, cls: 'tok-jam' },
+        { label: '30 Menit', val: 30, cls: 'tok-half' },
+        { label: '15 Menit', val: 15, cls: 'tok-mnt' },
+        { label: '10 Menit', val: 10, cls: 'tok-mnt' }
+      ],
+      hint: '60 menit + 30 menit = 90 menit.',
+      explain: '1 jam 30 menit = 60 menit + 30 menit = 90 menit.'
+    },
+    {
+      level: 2, type: 'calcNum', avatar: '🧼',
+      q: 'Mencuci tangan dan berdoa sebelum makan memakan waktu 2 menit. Berapa detik seluruhnya?',
+      sub: 'Gunakan tombol +/- untuk menyetel jumlah detik.',
+      unitLabel: 'detik', targetVal: 120, stepSmall: 10, stepBig: 30, initVal: 60,
+      hint: '1 menit = 60 detik, jadi 2 menit = 60 + 60 detik.',
+      explain: '2 menit = 2 × 60 detik = 120 detik.'
+    },
+    {
+      level: 2, type: 'tokens', avatar: '🌱',
+      q: 'Menyiram kebun sekolah berlangsung 1 jam 15 menit. Rakit keping menit yang tepat!',
+      sub: 'Ketuk keping yang kamu butuhkan ke meja takar.',
+      unit: 'menit', targetVal: 75,
+      pool: [
+        { label: '1 Jam (60m)', val: 60, cls: 'tok-jam' },
+        { label: '30 Menit', val: 30, cls: 'tok-half' },
+        { label: '15 Menit', val: 15, cls: 'tok-mnt' },
+        { label: '5 Menit', val: 5, cls: 'tok-mnt' }
+      ],
+      hint: '1 jam = 60 menit, lalu tambahkan 15 menit.',
+      explain: '1 jam 15 menit = 60 + 15 = 75 menit.'
+    },
+
+    // ---------- LEVEL 3: HITUNG DURASI (Selisih Waktu Kegiatan) ----------
+    {
+      level: 3, type: 'tokens', avatar: '🇮🇩',
+      q: 'Upacara bendera dimulai pukul 07.00 dan selesai pukul 07.45. Rakit lamanya upacara!',
+      sub: 'Timeline: 07.00 ─────────▶ 07.45',
+      unit: 'menit', targetVal: 45,
+      pool: [
+        { label: '30 Menit', val: 30, cls: 'tok-half' },
+        { label: '15 Menit', val: 15, cls: 'tok-mnt' },
+        { label: '10 Menit', val: 10, cls: 'tok-mnt' },
+        { label: '5 Menit', val: 5, cls: 'tok-mnt' }
+      ],
+      hint: 'Dari menit 00 ke menit 45 selisihnya adalah 45 menit.',
+      explain: '07.45 dikurangi 07.00 = 45 menit.'
+    },
+    {
+      level: 3, type: 'calcNum', avatar: '🧮',
+      q: 'Salma belajar Matematika dari pukul 08.00 sampai pukul 09.30. Berapa menit durasinya?',
+      sub: 'Timeline: 08.00 ─────────▶ 09.30',
+      unitLabel: 'menit', targetVal: 90, stepSmall: 5, stepBig: 30, initVal: 60,
+      hint: '08.00 ke 09.00 adalah 1 jam (60 menit), tambah 30 menit lagi.',
+      explain: 'Dari 08.00 ke 09.30 = 1 jam 30 menit = 90 menit.'
+    },
+    {
+      level: 3, type: 'tokens', avatar: '⚽',
+      q: 'Bermain bola di lapangan dimulai pukul 15.10 dan selesai pukul 15.50. Rakit durasinya!',
+      sub: 'Timeline: 15.10 ─────────▶ 15.50',
+      unit: 'menit', targetVal: 40,
+      pool: [
+        { label: '30 Menit', val: 30, cls: 'tok-half' },
+        { label: '20 Menit', val: 20, cls: 'tok-mnt' },
+        { label: '10 Menit', val: 10, cls: 'tok-mnt' },
+        { label: '5 Menit', val: 5, cls: 'tok-mnt' }
+      ],
+      hint: 'Hitung selisih menitnya: 50 − 10 = 40 menit.',
+      explain: '15.50 dikurangi 15.10 = 40 menit.'
+    },
+    {
+      level: 3, type: 'calcNum', avatar: '🚲',
+      q: 'Kaesar bersepeda santai pukul 06.15 hingga pukul 07.00. Berapa menit ia bersepeda?',
+      sub: 'Timeline: 06.15 ─────────▶ 07.00',
+      unitLabel: 'menit', targetVal: 45, stepSmall: 5, stepBig: 15, initVal: 30,
+      hint: 'Menit ke-15 menuju menit ke-60 (pukul 07.00) butuh 45 menit.',
+      explain: '60 − 15 = 45 menit.'
+    },
+    {
+      level: 3, type: 'tokens', avatar: '🏕️',
+      q: 'Latihan Pramuka dimulai pukul 13.00 dan selesai pukul 14.20. Rakit total durasinya!',
+      sub: 'Timeline: 13.00 ─────────▶ 14.20',
+      unit: 'menit', targetVal: 80,
+      pool: [
+        { label: '1 Jam (60m)', val: 60, cls: 'tok-jam' },
+        { label: '20 Menit', val: 20, cls: 'tok-mnt' },
+        { label: '10 Menit', val: 10, cls: 'tok-mnt' },
+        { label: '5 Menit', val: 5, cls: 'tok-mnt' }
+      ],
+      hint: '13.00 ke 14.00 = 1 jam (60 mnt), ditambah 20 mnt = 80 mnt.',
+      explain: '14.20 − 13.00 = 1 jam 20 menit = 80 menit.'
+    },
+    {
+      level: 3, type: 'calcNum', avatar: '🍵',
+      q: 'Membantu Ibu menyeduh teh hangat dari pukul 16.05 sampai 16.25. Berapa menit waktunya?',
+      sub: 'Timeline: 16.05 ─────────▶ 16.25',
+      unitLabel: 'menit', targetVal: 20, stepSmall: 5, stepBig: 10, initVal: 10,
+      hint: 'Hitung 25 menit dikurangi 5 menit.',
+      explain: '16.25 − 16.05 = 20 menit.'
+    },
+
+    // ---------- LEVEL 4: JADWAL HARIAN (Cari Waktu Selesai / Mulai) ----------
+    {
+      level: 4, type: 'setClock', avatar: '🚌',
+      q: 'Bus sekolah berangkat pukul 06.15 dan butuh 35 menit ke sekolah. Setel jam saat bus tiba!',
+      sub: '06.15 + 35 menit = pukul berapa?',
+      initH: 6, initM: 15, targetH: 6, targetM: 50,
+      hint: 'Tambahkan 35 menit ke menit 15: 15 + 35 = 50 menit.',
+      explain: '06.15 + 35 menit = pukul 06.50.'
+    },
+    {
+      level: 4, type: 'setClock', avatar: '🥛',
+      q: 'Raisa berkunjung ke peternakan susu Lembang mulai pukul 08.30 selama 1 jam. Setel jam selesai!',
+      sub: '08.30 + 1 jam = pukul berapa?',
+      initH: 8, initM: 30, targetH: 9, targetM: 30,
+      hint: 'Cukup tambahkan 1 jam pada jarum pendek (dari 8 ke 9).',
+      explain: '08.30 + 1 jam = pukul 09.30.'
+    },
+    {
+      level: 4, type: 'readClock', avatar: '🍽️',
+      q: 'Jam makan siang selesai pukul 12.40. Jika makan berlangsung 20 menit, setel digital jam MULAI makan!',
+      sub: '12.40 − 20 menit = pukul berapa?',
+      showH: 12, showM: 40, targetH: 12, targetM: 20,
+      hint: 'Kurangi 20 menit dari menit 40: 40 − 20 = 20 menit.',
+      explain: 'Waktu mulai = 12.40 − 20 menit = pukul 12.20.'
+    },
+    {
+      level: 4, type: 'setClock', avatar: '🧹',
+      q: 'Kerja bakti membersihkan kelas dimulai pukul 09.10 selama 45 menit. Setel jam saat selesai!',
+      sub: '09.10 + 45 menit = pukul berapa?',
+      initH: 9, initM: 10, targetH: 9, targetM: 55,
+      hint: '10 menit + 45 menit = 55 menit (jarum panjang di angka 11).',
+      explain: '09.10 + 45 menit = pukul 09.55.'
+    },
+    {
+      level: 4, type: 'setClock', avatar: '🌙',
+      q: 'Sandi belajar malam mulai pukul 07.00 (19.00) selama 1 jam 15 menit. Setel jam selesainya!',
+      sub: '07.00 + 1 jam 15 menit = pukul berapa?',
+      initH: 7, initM: 0, targetH: 8, targetM: 15,
+      hint: 'Jam bertambah 1 (jadi 8) dan menit bertambah 15.',
+      explain: '07.00 + 1 jam 15 menit = pukul 08.15 (20.15 malam).'
+    },
+    {
+      level: 4, type: 'setClock', avatar: '🍓',
+      q: 'Memetik stroberi Lembang selesai pukul 10.45 setelah 30 menit. Setel jam saat MULAI memetik!',
+      sub: '10.45 − 30 menit = pukul berapa?',
+      initH: 10, initM: 45, targetH: 10, targetM: 15,
+      hint: 'Kurangi 30 menit dari 45 menit: 45 − 30 = 15.',
+      explain: '10.45 − 30 menit = pukul 10.15.'
+    },
+
+    // ---------- LEVEL 5: FESTIVAL WAKTU WANGUNSARI (Tantangan Campuran) ----------
+    {
+      level: 5, type: 'tokens', avatar: '🎉',
+      q: 'Lomba mewarnai 45 menit lalu istirahat 15 menit. Rakit total durasi festival dalam menit!',
+      sub: 'Gabungkan dua kegiatan menjadi satu total menit.',
+      unit: 'menit', targetVal: 60,
+      pool: [
+        { label: '30 Menit', val: 30, cls: 'tok-half' },
+        { label: '15 Menit', val: 15, cls: 'tok-mnt' },
+        { label: '10 Menit', val: 10, cls: 'tok-mnt' },
+        { label: '5 Menit', val: 5, cls: 'tok-mnt' }
+      ],
+      hint: '45 + 15 = 60 menit (1 jam penuh).',
+      explain: '45 menit + 15 menit = 60 menit = 1 jam.'
+    },
+    {
+      level: 5, type: 'setClock', avatar: '🎭',
+      q: 'Pentas seni dimulai pukul 08.15 selama 1 jam 30 menit. Setel jarum jam saat pentas selesai!',
+      sub: '08.15 + 1 jam 30 menit = pukul berapa?',
+      initH: 8, initM: 15, targetH: 9, targetM: 45,
+      hint: '8 + 1 = 9 jam, dan 15 + 30 = 45 menit.',
+      explain: '08.15 + 1 jam 30 menit = pukul 09.45.'
+    },
+    {
+      level: 5, type: 'calcNum', avatar: '⚡',
+      q: 'Sebuah lampu hias berkedip selama 3 menit penuh. Berapa detik lampu itu berkedip?',
+      sub: 'Ingat hubungan menit dengan detik!',
+      unitLabel: 'detik', targetVal: 180, stepSmall: 10, stepBig: 30, initVal: 60,
+      hint: '3 × 60 detik = 180 detik.',
+      explain: '3 menit = 60 + 60 + 60 = 180 detik.'
+    },
+    {
+      level: 5, type: 'tokens', avatar: '🧩',
+      q: 'Kuis Matematika 20 menit, istirahat 10 menit, dan game 1 jam. Rakit totalnya dalam menit!',
+      sub: 'Jumlahkan seluruh waktu acara Festival Waktu.',
+      unit: 'menit', targetVal: 90,
+      pool: [
+        { label: '1 Jam (60m)', val: 60, cls: 'tok-jam' },
+        { label: '30 Menit', val: 30, cls: 'tok-half' },
+        { label: '20 Menit', val: 20, cls: 'tok-mnt' },
+        { label: '10 Menit', val: 10, cls: 'tok-mnt' }
+      ],
+      hint: '20 + 10 + 60 = 90 menit.',
+      explain: 'Total durasi = 20 + 10 + 60 = 90 menit (1 jam 30 menit).'
+    },
+    {
+      level: 5, type: 'setClock', avatar: '🎈',
+      q: 'Acara dimulai pukul 09.40, lalu ada senam 20 menit. Setel jam saat senam selesai!',
+      sub: 'Perhatikan pergantian jam penuh saat menit mencapai 60!',
+      initH: 9, initM: 40, targetH: 10, targetM: 0,
+      hint: '40 menit + 20 menit = 60 menit (1 jam), jadi naik ke pukul 10.00.',
+      explain: '09.40 + 20 menit = pukul 10.00.'
+    },
+    {
+      level: 5, type: 'readClock', avatar: '👑',
+      q: 'Tantangan Terakhir! Lihat jam dinding ini. 1 jam SETELAH waktu pada jam tersebut adalah pukul...?',
+      sub: 'Baca jam dinding dulu, lalu tambahkan 1 jam pada jam digital.',
+      showH: 10, showM: 45, targetH: 11, targetM: 45,
+      hint: 'Jam dinding menunjukkan 10.45. Tambah 1 jam menjadi 11.45.',
+      explain: 'Waktu pada jam 10.45 + 1 jam = pukul 11.45.'
+    }
+  ];
+
+  /* =====================================================================
+     WEB AUDIO API PROSEDURAL (TANPA FILE EKSTERNAL)
+  ===================================================================== */
+  let audioCtx = null;
+  let audioEnabled = true;
+
+  function ensureAudio() {
+    if (!audioEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, type, vol, delay) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  const SFX = {
+    tick: () => playTone(760, 0.045, 'triangle', 0.045),
+    pop: () => { playTone(480, 0.07, 'sine', 0.07); playTone(680, 0.07, 'sine', 0.05, 0.03); },
+    correct: () => {
+      playTone(523.25, 0.12, 'triangle', 0.11, 0);
+      playTone(659.25, 0.12, 'triangle', 0.11, 0.08);
+      playTone(783.99, 0.22, 'triangle', 0.12, 0.16);
+    },
+    combo: () => {
+      playTone(523.25, 0.1, 'triangle', 0.11, 0);
+      playTone(659.25, 0.1, 'triangle', 0.11, 0.06);
+      playTone(783.99, 0.1, 'triangle', 0.12, 0.12);
+      playTone(1046.5, 0.28, 'triangle', 0.13, 0.18);
+    },
+    wrong: () => {
+      playTone(230, 0.16, 'sawtooth', 0.07, 0);
+      playTone(180, 0.22, 'sawtooth', 0.06, 0.12);
+    },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.11, i * 0.09));
+    }
+  };
+
+  /* =====================================================================
+     CANVAS PARTIKEL / KONFETI
+  ===================================================================== */
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let particles = [];
+  let fxRaf = null;
+
+  function resizeFx() {
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  function spawnBurst(x, y, count, colors) {
+    const pal = colors || ['#f59e0b', '#2563eb', '#16a34a', '#ef4444', '#14b8a6', '#facc15'];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2.5 + Math.random() * 6.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 3.5,
+        size: 5 + Math.random() * 6,
+        color: pal[i % pal.length],
+        life: 1,
+        decay: 0.015 + Math.random() * 0.015,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.25
+      });
+    }
+    if (!fxRaf) fxLoop();
+  }
+
+  function fxLoop() {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    particles = particles.filter(p => p.life > 0);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.18;
+      p.rot += p.vrot;
+      p.life -= p.decay;
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      fxCtx.restore();
+    }
+    if (particles.length > 0) {
+      fxRaf = requestAnimationFrame(fxLoop);
+    } else {
+      fxRaf = null;
+    }
+  }
+
+  /* =====================================================================
+     PENYIMPANAN PROGRES (localStorage Aman)
+  ===================================================================== */
+  function loadProgress() {
+    const def = { unlockedLevel: 1, bestScore: 0, stars: {}, lastStudent: STUDENTS[0], lastPace: 'pelan' };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      return Object.assign(def, parsed || {});
+    } catch (_) {
+      return def;
+    }
+  }
+
+  function saveProgress(prog) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+    } catch (_) {}
+  }
+
+  let progress = loadProgress();
+
+  /* =====================================================================
+     STATE PERMAINAN
+  ===================================================================== */
+  const state = {
+    selectedLevel: 1,
+    pace: progress.lastPace || 'pelan',
+    studentName: progress.lastStudent || STUDENTS[0],
+    tasks: [],
+    taskIndex: 0,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    correctCount: 0,
+    lives: 5,
+    timeLeft: 90,
+    timerId: null,
+    paused: false,
+    locked: false,
+    // Task interactive values
+    clockH: 12,
+    clockM: 0,
+    digH: 12,
+    digM: 0,
+    trayTokens: [],
+    calcVal: 60
+  };
+
+  /* =====================================================================
+     HELPERS DOM
+  ===================================================================== */
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function pad2(n) {
+    return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+  }
+
+  function buildClockTicksSVG(container, cx, cy, rOuter) {
+    if (!container) return;
+    let out = '';
+    for (let i = 0; i < 60; i++) {
+      const ang = (i * 6 - 90) * Math.PI / 180;
+      const isHour = i % 5 === 0;
+      const r1 = rOuter - (isHour ? 11 : 5);
+      const x1 = cx + Math.cos(ang) * r1;
+      const y1 = cy + Math.sin(ang) * r1;
+      const x2 = cx + Math.cos(ang) * rOuter;
+      const y2 = cy + Math.sin(ang) * rOuter;
+      out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHour ? '#243046' : '#94a3b8'}" stroke-width="${isHour ? 3.2 : 1.5}" stroke-linecap="round"/>`;
+    }
+    for (let h = 1; h <= 12; h++) {
+      const ang = (h * 30 - 90) * Math.PI / 180;
+      const rNum = rOuter - 24;
+      const x = cx + Math.cos(ang) * rNum;
+      const y = cy + Math.sin(ang) * rNum + 5;
+      out += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="16" font-weight="900" fill="#243046">${h}</text>`;
+    }
+    container.innerHTML = out;
+  }
+
+  function getClockAngles(h, m) {
+    const h12 = ((h % 12) + 12) % 12;
+    const minAngle = m * 6;
+    const hrAngle = (h12 * 30) + (m * 0.5);
+    return { hrAngle, minAngle };
+  }
+
+  /* =====================================================================
+     INISIALISASI MENU
+  ===================================================================== */
+  function initMenu() {
+    buildClockTicksSVG($('previewTicks'), 110, 110, 74);
+
+    // Populate student select
+    const sel = $('studentSelect');
+    sel.innerHTML = '';
+    STUDENTS.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    });
+    const customOpt = document.createElement('option');
+    customOpt.value = '__CUSTOM__';
+    customOpt.textContent = '✏️ Tulis Nama Lain...';
+    sel.appendChild(customOpt);
+
+    if (STUDENTS.includes(progress.lastStudent)) {
+      sel.value = progress.lastStudent;
+    } else if (progress.lastStudent) {
+      sel.value = '__CUSTOM__';
+      $('customNameWrap').style.display = 'block';
+      $('customNameInput').value = progress.lastStudent;
+    }
+
+    sel.addEventListener('change', () => {
+      SFX.pop();
+      if (sel.value === '__CUSTOM__') {
+        $('customNameWrap').style.display = 'block';
+        $('customNameInput').focus();
+      } else {
+        $('customNameWrap').style.display = 'none';
+        state.studentName = sel.value;
+      }
+    });
+
+    // Pacing buttons
+    document.querySelectorAll('.pacing-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.pace === state.pace);
+      btn.addEventListener('click', () => {
+        SFX.pop();
+        state.pace = btn.dataset.pace;
+        progress.lastPace = state.pace;
+        saveProgress(progress);
+        document.querySelectorAll('.pacing-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    renderLevelGrid();
+  }
+
+  function renderLevelGrid() {
+    const grid = $('levelGrid');
+    grid.innerHTML = '';
+    if (state.selectedLevel > progress.unlockedLevel) {
+      state.selectedLevel = progress.unlockedLevel;
+    }
+    LEVELS.forEach(lv => {
+      const locked = lv.id > progress.unlockedLevel;
+      const starCount = progress.stars[lv.id] || 0;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'level-card' + (locked ? ' locked' : '') + (state.selectedLevel === lv.id ? ' selected' : '');
+      card.innerHTML = `
+        <div class="level-num">${locked ? '🔒' : lv.id}</div>
+        <div class="level-name">${lv.icon} ${lv.name}</div>
+        <div class="level-stars">${'★'.repeat(starCount)}${'☆'.repeat(3 - starCount)}</div>
+      `;
+      if (!locked) {
+        card.addEventListener('click', () => {
+          SFX.pop();
+          state.selectedLevel = lv.id;
+          renderLevelGrid();
+        });
+      }
+      grid.appendChild(card);
+    });
+    $('bestScoreBadge').textContent = `Skor Terbaik: ${progress.bestScore || 0}`;
+  }
+
+  function toggleAudio() {
+    audioEnabled = !audioEnabled;
+    const labelMenu = audioEnabled ? '🔊 Suara: Hidup' : '🔇 Suara: Mati';
+    const labelGame = audioEnabled ? '🔊' : '🔇';
+    $('btnToggleAudioMenu').textContent = labelMenu;
+    $('btnAudioGame').textContent = labelGame;
+    if (audioEnabled) SFX.pop();
+  }
+
+  /* =====================================================================
+     NAVIGASI VIEW & MULAI LEVEL
+  ===================================================================== */
+  function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === viewId));
+  }
+
+  function getActiveStudentName() {
+    const sel = $('studentSelect').value;
+    if (sel === '__CUSTOM__') {
+      const val = ($('customNameInput').value || '').trim();
+      return val || 'Siswa Ceria';
+    }
+    return sel;
+  }
+
+  function startLevel(levelId) {
+    ensureAudio();
+    SFX.pop();
+    state.studentName = getActiveStudentName();
+    progress.lastStudent = state.studentName;
+    saveProgress(progress);
+
+    state.selectedLevel = levelId;
+    state.tasks = TASKS.filter(t => t.level === levelId);
+    state.taskIndex = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.bestCombo = 0;
+    state.correctCount = 0;
+    state.lives = PACING[state.pace].lives;
+    state.paused = false;
+    state.locked = false;
+
+    $('modalPause').classList.remove('open');
+    $('modalResult').classList.remove('open');
+    switchView('viewGame');
+    loadTask(0);
+  }
+
+  /* =====================================================================
+     HUD & TIMER
+  ===================================================================== */
+  function updateHUD() {
+    const lv = LEVELS[state.selectedLevel - 1];
+    $('hudLevel').textContent = `${lv.icon} Lv.${lv.id} ${lv.name}`;
+    $('hudScore').textContent = state.score;
+    $('hudCombo').textContent = state.combo;
+    const maxLives = PACING[state.pace].lives;
+    $('hudLives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🤍'.repeat(Math.max(0, maxLives - state.lives));
+    $('hudTimer').textContent = `⏱️ ${Math.max(0, Math.ceil(state.timeLeft))}d`;
+    $('orderPlayerBadge').textContent = state.studentName;
+    const pct = (state.taskIndex / state.tasks.length) * 100;
+    $('missionProgressFill').style.width = `${pct}%`;
+  }
+
+  function startTimer() {
+    stopTimer();
+    state.timeLeft = PACING[state.pace].seconds;
+    updateHUD();
+    state.timerId = setInterval(() => {
+      if (state.paused || state.locked) return;
+      state.timeLeft -= 1;
+      $('hudTimer').textContent = `⏱️ ${Math.max(0, Math.ceil(state.timeLeft))}d`;
+      if (state.timeLeft <= 0) {
+        stopTimer();
+        handleAnswerResult(false, true);
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  /* =====================================================================
+     RENDER TANTANGAN (3 MEKANIK INTERAKTIF — TANPA KUIS A/B/C)
+  ===================================================================== */
+  function loadTask(idx) {
+    if (idx >= state.tasks.length) {
+      finishLevel();
+      return;
+    }
+    state.taskIndex = idx;
+    state.locked = false;
+    const task = state.tasks[idx];
+
+    $('orderAvatar').textContent = task.avatar;
+    $('orderBadge').textContent = `Misi ${idx + 1} / ${state.tasks.length}`;
+    $('orderQuestion').textContent = task.q;
+    $('orderSub').textContent = task.sub;
+    $('hintBanner').style.display = 'none';
+    $('hintBanner').textContent = '💡 ' + task.hint;
+    $('feedbackBox').className = 'feedback-box';
+
+    const modeLabels = {
+      setClock: 'Mode: Setel Jam Analog',
+      tokens: 'Mode: Rakit Keping Waktu',
+      readClock: 'Mode: Jam Digital & Keypad',
+      calcNum: 'Mode: Papan Angka Waktu'
+    };
+    $('orderModeBadge').textContent = modeLabels[task.type] || 'Misi Waktu';
+
+    const stage = $('deskStage');
+    stage.innerHTML = '';
+
+    if (task.type === 'setClock') {
+      state.clockH = task.initH;
+      state.clockM = task.initM;
+      renderSetClockUI(stage, task);
+    } else if (task.type === 'readClock') {
+      state.digH = 12;
+      state.digM = 0;
+      renderReadClockUI(stage, task);
+    } else if (task.type === 'tokens') {
+      state.trayTokens = [];
+      renderTokensUI(stage, task);
+    } else if (task.type === 'calcNum') {
+      state.calcVal = task.initVal;
+      renderCalcNumUI(stage, task);
+    }
+
+    startTimer();
+    updateHUD();
+  }
+
+  // ---------- MODE A: SETEL JAM ANALOG (Drag / Klik Tombol) ----------
+  function renderSetClockUI(stage, task) {
+    stage.innerHTML = `
+      <div class="desk-split">
+        <div class="clock-box">
+          <svg id="activeClock" class="clock-svg" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="102" fill="#8c5a2b"/>
+            <circle cx="110" cy="110" r="93" fill="#f59e0b"/>
+            <circle cx="110" cy="110" r="84" fill="#fffdf8"/>
+            <g id="activeTicks"></g>
+            <g id="hrHandGroup" transform="rotate(0 110 110)">
+              <line x1="110" y1="110" x2="110" y2="60" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+            </g>
+            <g id="minHandGroup" class="hand-handle" transform="rotate(0 110 110)">
+              <line x1="110" y1="110" x2="110" y2="38" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="110" cy="38" r="9" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="2"/>
+            </g>
+            <circle cx="110" cy="110" r="9" fill="#243046"/>
+            <circle cx="110" cy="110" r="4" fill="#facc15"/>
+          </svg>
+          <div id="setClockReadout" class="digital-readout">${pad2(state.clockH)}:${pad2(state.clockM)}</div>
+        </div>
+
+        <div class="controls-deck">
+          <div class="ctrl-label">🔴 Jarum Pendek (Jam)</div>
+          <div class="ctrl-row">
+            <button type="button" class="btn btn-coral" id="btnHrMinus">−1 Jam</button>
+            <button type="button" class="btn btn-coral" id="btnHrPlus">+1 Jam</button>
+          </div>
+          <div class="ctrl-label">🔵 Jarum Panjang (Menit)</div>
+          <div class="ctrl-row-4">
+            <button type="button" class="btn" id="btnMinM15">−15 m</button>
+            <button type="button" class="btn" id="btnMinM5">−5 m</button>
+            <button type="button" class="btn" id="btnMinP5">+5 m</button>
+            <button type="button" class="btn" id="btnMinP15">+15 m</button>
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-soft); font-weight:700; text-align:center;">
+            Tips: Kamu juga bisa <strong>seret langsung</strong> di atas wajah jam untuk memutar jarum menit!
+          </div>
+          <button type="button" class="btn btn-green btn-lg" id="btnSubmitAnswer" style="margin-top:4px;">✅ Kirim Jam Ini!</button>
+        </div>
+      </div>
+    `;
+    buildClockTicksSVG($('activeTicks'), 110, 110, 80);
+
+    function syncClockVisual() {
+      const { hrAngle, minAngle } = getClockAngles(state.clockH, state.clockM);
+      $('hrHandGroup').setAttribute('transform', `rotate(${hrAngle} 110 110)`);
+      $('minHandGroup').setAttribute('transform', `rotate(${minAngle} 110 110)`);
+      $('setClockReadout').textContent = `${pad2(state.clockH)}:${pad2(state.clockM)}`;
+    }
+    syncClockVisual();
+
+    function shiftHour(delta) {
+      if (state.locked) return;
+      SFX.tick();
+      state.clockH = ((state.clockH - 1 + delta + 12) % 12) + 1;
+      syncClockVisual();
+    }
+    function shiftMinute(delta) {
+      if (state.locked) return;
+      SFX.tick();
+      let total = ((state.clockH % 12) * 60) + state.clockM + delta;
+      total = ((total % 720) + 720) % 720;
+      const newH = Math.floor(total / 60);
+      state.clockH = newH === 0 ? 12 : newH;
+      state.clockM = total % 60;
+      syncClockVisual();
+    }
+
+    $('btnHrMinus').addEventListener('click', () => shiftHour(-1));
+    $('btnHrPlus').addEventListener('click', () => shiftHour(1));
+    $('btnMinM15').addEventListener('click', () => shiftMinute(-15));
+    $('btnMinM5').addEventListener('click', () => shiftMinute(-5));
+    $('btnMinP5').addEventListener('click', () => shiftMinute(5));
+    $('btnMinP15').addEventListener('click', () => shiftMinute(15));
+
+    // Drag directly on SVG clock face to rotate minute hand (snaps to 5 minutes)
+    const svg = $('activeClock');
+    let dragging = false;
+    function updateFromPointer(e) {
+      if (state.locked) return;
+      const rect = svg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      deg = (deg + 360) % 360;
+      const snappedMin = Math.round(deg / 30) * 5 % 60;
+      if (snappedMin !== state.clockM) {
+        state.clockM = snappedMin;
+        SFX.tick();
+        syncClockVisual();
+      }
+    }
+    svg.addEventListener('pointerdown', (e) => {
+      if (state.locked) return;
+      dragging = true;
+      svg.setPointerCapture(e.pointerId);
+      updateFromPointer(e);
+    });
+    svg.addEventListener('pointermove', (e) => { if (dragging) updateFromPointer(e); });
+    svg.addEventListener('pointerup', () => { dragging = false; });
+    svg.addEventListener('pointercancel', () => { dragging = false; });
+
+    $('btnSubmitAnswer').addEventListener('click', () => {
+      if (state.locked) return;
+      const ok = (state.clockH % 12 === task.targetH % 12) && (state.clockM === task.targetM);
+      handleAnswerResult(ok, false);
+    });
+  }
+
+  // ---------- MODE C1: BACA JAM ANALOG -> KEYPAD DIGITAL ----------
+  function renderReadClockUI(stage, task) {
+    const { hrAngle, minAngle } = getClockAngles(task.showH, task.showM);
+    stage.innerHTML = `
+      <div class="desk-split">
+        <div class="clock-box">
+          <svg class="clock-svg" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="102" fill="#0d9488"/>
+            <circle cx="110" cy="110" r="93" fill="#5eead4"/>
+            <circle cx="110" cy="110" r="84" fill="#fffdf8"/>
+            <g id="readTicks"></g>
+            <g transform="rotate(${hrAngle} 110 110)">
+              <line x1="110" y1="110" x2="110" y2="60" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(${minAngle} 110 110)">
+              <line x1="110" y1="110" x2="110" y2="38" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <circle cx="110" cy="110" r="9" fill="#243046"/>
+            <circle cx="110" cy="110" r="4" fill="#facc15"/>
+          </svg>
+          <span class="badge badge-teal">Jam Dinding Bengkel</span>
+        </div>
+
+        <div class="controls-deck" style="align-items:center;">
+          <div class="ctrl-label">Atur Jawaban di Jam Digital</div>
+          <div id="digReadout" class="digital-readout amber">${pad2(state.digH)}:${pad2(state.digM)}</div>
+          <div class="ctrl-row" style="width:100%;">
+            <button type="button" class="btn btn-coral" id="btnDigHM">−1 Jam</button>
+            <button type="button" class="btn btn-coral" id="btnDigHP">+1 Jam</button>
+          </div>
+          <div class="ctrl-row-4" style="width:100%;">
+            <button type="button" class="btn" id="btnDigMM15">−15 m</button>
+            <button type="button" class="btn" id="btnDigMM5">−5 m</button>
+            <button type="button" class="btn" id="btnDigMP5">+5 m</button>
+            <button type="button" class="btn" id="btnDigMP15">+15 m</button>
+          </div>
+          <button type="button" class="btn btn-green btn-lg" id="btnSubmitAnswer" style="width:100%; margin-top:4px;">✅ Kirim Waktu Digital!</button>
+        </div>
+      </div>
+    `;
+    buildClockTicksSVG($('readTicks'), 110, 110, 80);
+
+    function syncDig() {
+      $('digReadout').textContent = `${pad2(state.digH)}:${pad2(state.digM)}`;
+    }
+    $('btnDigHM').addEventListener('click', () => { if (!state.locked) { SFX.tick(); state.digH = ((state.digH - 2 + 12) % 12) + 1; syncDig(); } });
+    $('btnDigHP').addEventListener('click', () => { if (!state.locked) { SFX.tick(); state.digH = (state.digH % 12) + 1; syncDig(); } });
+    const digMin = (d) => { if (!state.locked) { SFX.tick(); state.digM = (state.digM + d + 60) % 60; syncDig(); } };
+    $('btnDigMM15').addEventListener('click', () => digMin(-15));
+    $('btnDigMM5').addEventListener('click', () => digMin(-5));
+    $('btnDigMP5').addEventListener('click', () => digMin(5));
+    $('btnDigMP15').addEventListener('click', () => digMin(15));
+
+    $('btnSubmitAnswer').addEventListener('click', () => {
+      if (state.locked) return;
+      const ok = (state.digH % 12 === task.targetH % 12) && (state.digM === task.targetM);
+      handleAnswerResult(ok, false);
+    });
+  }
+
+  // ---------- MODE B: RAKIT KEPING SATUAN WAKTU ----------
+  function renderTokensUI(stage, task) {
+    stage.innerHTML = `
+      <div class="timeline-bar">
+        <span>🎯 Target: <strong style="color:var(--primary-dark);">Rakit hingga pas (${task.unit})</strong></span>
+        <span>Total di Meja: <span id="trayTotal" class="total-meter">0 ${task.unit}</span></span>
+      </div>
+      <div id="trayMat" class="tray-mat">
+        <div class="tray-empty">Ketuk keping di bawah untuk meletakkannya di meja takar. (Ketuk keping di meja untuk mengambil kembali)</div>
+      </div>
+      <div class="ctrl-label">🧰 Kotak Keping Waktu:</div>
+      <div id="tokenPool" class="token-pool"></div>
+      <div class="btn-row-center" style="width:100%;">
+        <button type="button" class="btn btn-soft" id="btnClearTray">↺ Kosongkan Meja</button>
+        <button type="button" class="btn btn-green btn-lg" id="btnSubmitAnswer">✅ Timbang &amp; Kirim!</button>
+      </div>
+    `;
+
+    const poolEl = $('tokenPool');
+    task.pool.forEach(tok => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `token-chip ${tok.cls}`;
+      b.textContent = `+ ${tok.label}`;
+      b.addEventListener('click', () => {
+        if (state.locked) return;
+        SFX.pop();
+        state.trayTokens.push({ label: tok.label, val: tok.val, cls: tok.cls });
+        syncTray();
+      });
+      poolEl.appendChild(b);
+    });
+
+    function syncTray() {
+      const mat = $('trayMat');
+      mat.innerHTML = '';
+      if (state.trayTokens.length === 0) {
+        mat.innerHTML = '<div class="tray-empty">Ketuk keping di bawah untuk meletakkannya di meja takar.</div>';
+      } else {
+        state.trayTokens.forEach((tok, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `token-chip ${tok.cls}`;
+          b.textContent = `${tok.label} ×`;
+          b.title = 'Klik untuk menghapus keping ini';
+          b.addEventListener('click', () => {
+            if (state.locked) return;
+            SFX.tick();
+            state.trayTokens.splice(i, 1);
+            syncTray();
+          });
+          mat.appendChild(b);
+        });
+      }
+      const sum = state.trayTokens.reduce((a, b) => a + b.val, 0);
+      $('trayTotal').textContent = `${sum} ${task.unit}`;
+    }
+
+    $('btnClearTray').addEventListener('click', () => {
+      if (state.locked) return;
+      SFX.tick();
+      state.trayTokens = [];
+      syncTray();
+    });
+
+    $('btnSubmitAnswer').addEventListener('click', () => {
+      if (state.locked) return;
+      const sum = state.trayTokens.reduce((a, b) => a + b.val, 0);
+      handleAnswerResult(sum === task.targetVal, false);
+    });
+  }
+
+  // ---------- MODE C2: PAPAN ANGKA DURASI / KONVERSI ----------
+  function renderCalcNumUI(stage, task) {
+    stage.innerHTML = `
+      <div style="display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; max-width:460px;">
+        <div class="ctrl-label">Setel Total Waktu (${task.unitLabel})</div>
+        <div id="calcDisplay" class="digital-readout amber" style="font-size:34px; min-width:210px;">
+          ${state.calcVal} ${task.unitLabel}
+        </div>
+        <div class="ctrl-row-4" style="width:100%;">
+          <button type="button" class="btn btn-coral" id="btnCB1">−${task.stepBig}</button>
+          <button type="button" class="btn" id="btnCS1">−${task.stepSmall}</button>
+          <button type="button" class="btn" id="btnCS2">+${task.stepSmall}</button>
+          <button type="button" class="btn btn-amber" id="btnCB2">+${task.stepBig}</button>
+        </div>
+        <button type="button" class="btn btn-green btn-lg" id="btnSubmitAnswer" style="width:100%;">✅ Kirim Jawaban!</button>
+      </div>
+    `;
+
+    function syncCalc() {
+      $('calcDisplay').textContent = `${state.calcVal} ${task.unitLabel}`;
+    }
+    const adj = (d) => {
+      if (state.locked) return;
+      SFX.tick();
+      state.calcVal = Math.max(0, Math.min(600, state.calcVal + d));
+      syncCalc();
+    };
+    $('btnCB1').addEventListener('click', () => adj(-task.stepBig));
+    $('btnCS1').addEventListener('click', () => adj(-task.stepSmall));
+    $('btnCS2').addEventListener('click', () => adj(task.stepSmall));
+    $('btnCB2').addEventListener('click', () => adj(task.stepBig));
+
+    $('btnSubmitAnswer').addEventListener('click', () => {
+      if (state.locked) return;
+      handleAnswerResult(state.calcVal === task.targetVal, false);
+    });
+  }
+
+  /* =====================================================================
+     PENILAIAN, KOMBO, PARTIKEL & UMPAN BALIK
+  ===================================================================== */
+  function handleAnswerResult(isCorrect, isTimeout) {
+    state.locked = true;
+    stopTimer();
+    const task = state.tasks[state.taskIndex];
+    const fb = $('feedbackBox');
+    const fbText = $('feedbackText');
+    const submitBtn = $('btnSubmitAnswer');
+    if (submitBtn) submitBtn.disabled = true;
+
+    if (isCorrect) {
+      state.combo += 1;
+      if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+      state.correctCount += 1;
+      const basePts = 100;
+      const comboBonus = state.combo >= 2 ? (state.combo - 1) * 25 : 0;
+      const gained = Math.round((basePts + comboBonus) * PACING[state.pace].mult);
+      state.score += gained;
+
+      if (state.combo >= 3) SFX.combo();
+      else SFX.correct();
+
+      const rect = $('workbench').getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + 140, state.combo >= 3 ? 45 : 26);
+
+      fb.className = 'feedback-box show ok pop-in';
+      fbText.textContent = `🎉 Hebat! +${gained} poin${state.combo >= 2 ? ` (Kombo x${state.combo}!)` : ''}. ${task.explain}`;
+    } else {
+      state.combo = 0;
+      state.lives = Math.max(0, state.lives - 1);
+      SFX.wrong();
+
+      const wb = $('workbench');
+      wb.classList.remove('shake');
+      void wb.offsetWidth;
+      wb.classList.add('shake');
+
+      fb.className = 'feedback-box show err pop-in';
+      fbText.textContent = (isTimeout ? '⏱️ Waktu habis! ' : 'Belum pas nih. ') + task.explain;
+    }
+
+    const isLast = (state.taskIndex + 1 >= state.tasks.length) || state.lives <= 0;
+    $('btnNextTask').textContent = isLast ? 'Lihat Hasil Akhir 🏆' : 'Lanjut Misi ▶';
+    updateHUD();
+  }
+
+  function finishLevel() {
+    stopTimer();
+    const total = state.tasks.length;
+    const ratio = state.correctCount / total;
+    const passed = state.lives > 0 && ratio >= 0.5;
+    let stars = 0;
+    if (ratio >= 0.99) stars = 3;
+    else if (ratio >= 0.66) stars = 2;
+    else if (passed) stars = 1;
+
+    if (passed) {
+      SFX.win();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 3, 70);
+    }
+
+    // Update localStorage progress
+    let unlockedNow = null;
+    if (passed && state.selectedLevel >= progress.unlockedLevel && state.selectedLevel < LEVELS.length) {
+      progress.unlockedLevel = state.selectedLevel + 1;
+      unlockedNow = LEVELS[state.selectedLevel];
+      showToast(`🔓 Terbuka: ${unlockedNow.name}!`);
+    }
+    if ((progress.stars[state.selectedLevel] || 0) < stars) {
+      progress.stars[state.selectedLevel] = stars;
+    }
+    if (state.score > (progress.bestScore || 0)) {
+      progress.bestScore = state.score;
+    }
+    saveProgress(progress);
+
+    $('resultEmoji').textContent = passed ? (stars === 3 ? '🏆' : '🌟') : '💪';
+    $('resultTitle').textContent = passed ? 'Misi Bengkel Selesai!' : 'Yuk Coba Lagi!';
+    $('resultStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('resultMessage').textContent = passed
+      ? `Hebat sekali, ${state.studentName}! Kamu berhasil menyelesaikan Level ${state.selectedLevel} (${LEVELS[state.selectedLevel - 1].name}).`
+      : `Jangan menyerah, ${state.studentName}! Baca penjelasan waktu pelan-pelan lalu ulangi lagi ya.`;
+
+    $('resScore').textContent = state.score;
+    $('resCorrect').textContent = `${state.correctCount}/${total}`;
+    $('resCombo').textContent = `${state.bestCombo}x`;
+
+    const unlockBox = $('resUnlockBox');
+    if (unlockedNow) {
+      unlockBox.style.display = 'block';
+      unlockBox.textContent = `🔓 Level Baru Terbuka: Level ${unlockedNow.id} — ${unlockedNow.name} (${unlockedNow.unlockLabel})`;
+    } else if (passed && state.selectedLevel === LEVELS.length) {
+      unlockBox.style.display = 'block';
+      unlockBox.textContent = '👑 Selamat! Kamu meraih Lencana Master Waktu SDN 1 Wangunsari!';
+    } else {
+      unlockBox.style.display = 'none';
+    }
+
+    $('btnNextLevel').style.display = (passed && state.selectedLevel < LEVELS.length) ? 'inline-flex' : 'none';
+    $('syncStatus').textContent = 'Skor tersimpan otomatis di perangkat ini.';
+    $('modalResult').classList.add('open');
+    renderLevelGrid();
+  }
+
+  /* =====================================================================
+     KIRIM SKOR KE GOOGLE SPREADSHEET (Opsional Saat Online)
+  ===================================================================== */
+  function sendScoreToClassSheet() {
+    const status = $('syncStatus');
+    status.textContent = 'Mengirim skor ke rekap kelas...';
+    const payload = {
+      nama: state.studentName,
+      periode: 'Semester 2 · TP 2.1 (Waktu & Jadwal)',
+      mapel: 'Matematika',
+      judul: `Bengkel Waktu Ceria - Level ${state.selectedLevel}`,
+      skor: state.score,
+      kombo: state.bestCombo,
+      status: `Benar ${state.correctCount}/${state.tasks.length} (${PACING[state.pace].label})`
+    };
+    try {
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          status.textContent = `✅ Skor ${state.score} poin atas nama ${state.studentName} dikirim!`;
+        })
+        .catch(() => {
+          status.textContent = '⚠️ Tidak dapat terhubung saat ini. Skor tetap aman di perangkat.';
+        });
+    } catch (_) {
+      status.textContent = '⚠️ Tidak dapat terhubung saat ini. Skor tetap aman di perangkat.';
+    }
+  }
+
+  /* =====================================================================
+     EVENT LISTENERS UTAMA
+  ===================================================================== */
+  $('btnStartGame').addEventListener('click', () => startLevel(state.selectedLevel));
+  $('btnToggleAudioMenu').addEventListener('click', toggleAudio);
+  $('btnAudioGame').addEventListener('click', toggleAudio);
+
+  $('btnResetProgress').addEventListener('click', () => {
+    progress = { unlockedLevel: 1, bestScore: 0, stars: {}, lastStudent: state.studentName, lastPace: state.pace };
+    saveProgress(progress);
+    state.selectedLevel = 1;
+    renderLevelGrid();
+    showToast('↺ Progres lokal direset ke Level 1.');
+  });
+
+  $('btnHint').addEventListener('click', () => {
+    SFX.pop();
+    const hb = $('hintBanner');
+    hb.style.display = hb.style.display === 'none' ? 'block' : 'none';
+  });
+
+  $('btnNextTask').addEventListener('click', () => {
+    SFX.pop();
+    if (state.lives <= 0 || state.taskIndex + 1 >= state.tasks.length) {
+      finishLevel();
+    } else {
+      loadTask(state.taskIndex + 1);
+    }
+  });
+
+  $('btnPause').addEventListener('click', () => {
+    state.paused = true;
+    SFX.pop();
+    $('modalPause').classList.add('open');
+  });
+  $('btnResume').addEventListener('click', () => {
+    state.paused = false;
+    SFX.pop();
+    $('modalPause').classList.remove('open');
+  });
+  $('btnPauseRestart').addEventListener('click', () => startLevel(state.selectedLevel));
+  $('btnRestartLevel').addEventListener('click', () => startLevel(state.selectedLevel));
+  $('btnPauseMenu').addEventListener('click', () => {
+    stopTimer();
+    $('modalPause').classList.remove('open');
+    renderLevelGrid();
+    switchView('viewMenu');
+  });
+  $('btnBackMenu').addEventListener('click', () => {
+    stopTimer();
+    renderLevelGrid();
+    switchView('viewMenu');
+  });
+
+  $('btnNextLevel').addEventListener('click', () => startLevel(Math.min(LEVELS.length, state.selectedLevel + 1)));
+  $('btnReplayLevel').addEventListener('click', () => startLevel(state.selectedLevel));
+  $('btnResultMenu').addEventListener('click', () => {
+    $('modalResult').classList.remove('open');
+    renderLevelGrid();
+    switchView('viewMenu');
+  });
+  $('btnSendSheet').addEventListener('click', sendScoreToClassSheet);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('viewGame').classList.contains('active') && !$('modalResult').classList.contains('open')) {
+      state.paused = !state.paused;
+      $('modalPause').classList.toggle('open', state.paused);
+    }
+  });
+
+  initMenu();
+})();
+</script>
+</body>
+</html>
